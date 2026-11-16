@@ -1,5 +1,7 @@
 # 官方插件业务 ABI v1
 
+插件的 `category` / `tags` 字段、分类 ID、旧包兼容及发布通道要求见 [插件分类与发现](PLUGIN_CATEGORIES.md)。
+
 插件市场只分发经过官方发布流程签名的插件。普通插件是独立 WASM，默认不安装；下载后默认停用，管理员先保存设置和权限，再启用。`comment-origin` 保留现有官方内置适配方式。友链、反馈等主题附带页面不属于插件。
 
 真实、可重建的示例：`examples/plugins/content-age/`。C 源码通过 Zig 编译为无 WASI 的 `plugin.wasm`，文章时效判断和自定义文案在插件中执行，核心只传递公开摘要并渲染结果。不要使用只有 `np_api_version` 的探测模块冒充业务插件。
@@ -70,7 +72,7 @@ manifest `settings` 是最多 32 项的数组，字段为 `key / label / help / 
 
 业务实例不共享内存，无 WASI、系统环境、文件或进程入口。默认内存上限 32 MiB，每次实例化和函数调用使用 250 ms deadline，宿主最多 32 次调用，全站最多 8 个并发实例；文章总调用窗口 400 ms、最多展示 8 个结果。连续 3 次执行失败后冷却 30 秒，页面继续显示原内容。设置页显示当前服务进程的调用数、失败数与最近耗时，不记录用户正文或密钥。
 
-每次执行核对官方安装凭据、manifest 和模块摘要。停用、改权限、卸载会取消旧一代请求；过期请求不能把数据重新写回已卸载的目录。插件数据仅存于 `plugins/{slug}/data/`。卸载先原子移走整个命名空间，再清除文件；中断清理由启动恢复完成。原地升级与保留数据迁移尚未提供，请先备份再卸载重装。
+每次执行核对官方安装凭据、manifest 和模块摘要。停用、改权限、卸载会取消旧一代请求；过期请求不能把数据重新写回已卸载的目录。插件数据仅存于 `plugins/{slug}/data/`。卸载先原子移走整个命名空间，再清除文件；中断清理由启动恢复完成。核心已提供经过签名与版本检查的原地更新和回滚，保留插件数据与已兼容的配置；新权限需要重新审阅。具体兼容规则以主项目 `docs/PLUGIN_DEVELOPMENT.md` 的扩展更新协议为准，不要通过卸载重装代替正常更新。
 
 ## 发布与兼容
 
@@ -82,4 +84,13 @@ go run ./cmd/pluginmarket -key /secure/signing.key -out /tmp/release \
   -packages /tmp/content-age-1.0.0.zip -catalog-name catalog.runtime-v1.json
 ```
 
-`-packages` 用逗号分隔。工具验证与签名同一份包快照，再生成签名目录。主程序默认使用新版 `catalog.runtime-v1.json`；旧 `catalog.json` 保留，以免旧版严格解码器因未知配置字段拒绝整个市场。两个镜像上传相同目录和包，序号必须递增；绝不把私钥放入仓库。示例源码和可复现构建命令随插件仓库公开。
+`-packages` 用逗号分隔。工具验证与签名同一份包快照，再生成签名目录。支持扩展 OTA 的主程序默认使用 `catalog.extensions-v2.json`；只有内置新目录返回 404 时才兼容读取 `catalog.runtime-v1.json`。旧 `catalog.json` 保留，以免旧版严格解码器因未知配置字段拒绝整个市场。两个镜像上传相同目录和包，序号必须递增；绝不把私钥放入仓库。示例源码和可复现构建命令随插件仓库公开。
+
+
+## 核心模块中心与预留接口
+
+主项目的 `/admin/modules/` 统一列出插件、主题和业务模块，`GET /api/v1/admin/modules` 提供需要管理员权限的能力与路径目录。插件仍通过自己的配置与授权页独立启停；模块目录不会扩大 WASM 权限。
+
+`plugin-content-write`、`plugin-jobs`、`plugin-admin-nav`、`plugin-users` 为预留模块标识，不能写入启用配置。其 `content.write/v1`、`jobs.enqueue/v1`、`admin.navigation/v1`、`users.scoped/v1` 仅是未来接入契约，不是当前允许的 hook 或 host_call。独立页面画布也处于预留状态；当前可视化画布支持首页内置模块。
+
+新增实现必须同步核心校验、权限和执行逻辑、界面状态、路径测试及签名发布协议。此文档更新不改动任何已签名市场目录或发行包。

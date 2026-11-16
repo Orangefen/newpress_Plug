@@ -32,9 +32,28 @@ go run ./cmd/pluginmarket -key /secure/newpress-plugin-signing.key -out /tmp/new
 
 签名公钥是站点信任根。妥善离线备份私钥；更换公钥需要通过可信的主程序发布或部署配置更新完成，不能只依赖镜像中的新公钥文件。本文不记录私钥的本机路径，也不要求将私钥放到 GitHub/Gitee 或 CI。
 
-发布工具已支持 `-packages` 传入逗号分隔的独立 WASM ZIP，并使用 `-catalog-name catalog.runtime-v1.json` 生成新通道目录。旧 `catalog.json` 保留，以兼容不认识配置 schema 的旧主程序。使用同一份签名目录同步两端，保留旧包。通用业务接口见 PLUGIN_ABI.md；保留数据的原地升级尚未实现。
+发布工具支持 `-packages` 传入逗号分隔的独立 WASM ZIP，旧业务通道使用 `-catalog-name catalog.runtime-v1.json`。保留旧目录原格式与历史包。通用业务接口见 PLUGIN_ABI.md；多版本及保留数据的 OTA 使用以下 schema 2 通道。
 
-当前业务通道序号为 2，文章时效提醒版本 1.0.0。以后发布需递增序号，不能原地改同版本 ZIP。
+旧业务通道序号为 2，文章时效提醒版本 1.0.0；扩展 OTA 通道从序号 3 开始。以后发布需递增对应通道序号，不能原地改同版本 ZIP。
+
+## 首次发布扩展 OTA 目录
+
+在主程序源码目录构建干净源码 ZIP，再签名新的目录。示例版本、序号与有效期按实际发行调整：
+
+```sh
+python scripts/build_extension.py --kind plugin --source examples/plugins/content-age --output output/content-age-1.0.0.zip
+python scripts/build_extension.py --kind theme --source themes/chunnel --output output/chunnel-0.42.0.zip
+go run ./cmd/pluginmarket -schema 2 -key /secure/newpress-plugin-signing.key \
+  -out /tmp/newpress-extensions-3 -sequence 3 -expires 2027-12-31T00:00:00Z \
+  -packages output/content-age-1.0.0.zip -themes output/chunnel-0.42.0.zip \
+  -data-compatible -notes /secure/release-notes.txt
+```
+
+默认输出 `catalog.extensions-v2.json`、`catalog.extensions-v2.readable.json`、插件 ZIP 和 `packages/themes/` 下的主题 ZIP。先核对发行说明、manifest、运行时/模板及数据兼容性，再上传同一份文件到两个镜像。构建命令不执行上传。尚未完成首次签名发布时，新程序仅兼容使用旧插件目录，主题发行不会凭空出现。
+
+`-packages`、`-themes` 可各含多个逗号分隔的 ZIP，并保留同一扩展的多个语义版本。`-channel stable|preview` 设置默认通道；`-metadata` 接受按 `plugin/slug@version` 或 `theme/slug@version` 索引的 JSON，值为 `release:{channel,published_at,data_compatible}` 和 `notes`，用于保留旧版原始发行时间。完整规范见主程序的 `docs/EXTENSION_UPDATES.md`。
+
+`data_compatible` 默认为 false；只有确认更新和代码回退都能使用已有数据时才声明为 true。客户端不会在线覆盖缺少该声明的版本。两个旧目录继续使用 schema 1，schema 2 的初始序号也必须高于旧通道，以符合客户端持久化防回退记录。不要复用同一语义版本来更改包内容，即使只更改了构建标识。
 
 ## 对象存储宿主插件发布
 
