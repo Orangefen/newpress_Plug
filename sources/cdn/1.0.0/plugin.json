@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "slug": "cdn",
+  "name": "CDN 加速",
+  "version": "1.0.0",
+  "description": "统一管理 Cloudflare、腾讯 CDN / EdgeOne、阿里 CDN、七牛和 CloudFront，支持缓存刷新、预热、诊断和 Cloudflare IP 优选。",
+  "category": "integration",
+  "tags": [
+    "CDN",
+    "缓存",
+    "Cloudflare",
+    "节点优选"
+  ],
+  "author": "NewPress 官方",
+  "license": "Apache-2.0",
+  "newpress": "builtin/cdn-v1",
+  "runtime": "builtin/cdn-v1",
+  "entry": "builtin.json",
+  "capabilities": [
+    "settings.read",
+    "settings.write",
+    "http.outbound",
+    "cache",
+    "jobs.enqueue"
+  ]
+}

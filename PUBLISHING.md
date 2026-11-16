@@ -64,3 +64,11 @@ go run ./cmd/pluginmarket -schema 2 -key /secure/newpress-plugin-signing.key \
 重建已审核目录时，使用仓库外的原签名密钥，传入既有 `packages/content-age-1.0.0.zip`、`packages/object-storage/1.0.0/object-storage-1.0.0.zip` 和上述元数据。发布工具默认包含评论来源；必须核对其生成包与历史包一致。任何后续内容变更都必须使用高于 3 的新序号，同版本安装包不得原地替换。
 
 发布前运行 `go test ./cmd/pluginmarket ./internal/plugin`，验证签名、长度、SHA-256 与包内清单；推送后分别使用匿名市场客户端刷新 GitHub、Gitee 并安装对象存储，核实安装后默认停用。主程序须包含 `builtin/object-storage-v1`，主题须包含对象存储管理页。
+
+## CDN 宿主插件与 v3 通道
+
+CDN 1.0.0 使用 `catalog.extensions-v3.json`（schema 2，序号 4），有效期至 2027-11-16T00:00:00Z。新版主程序默认切到此通道。发布工具拒绝把 CDN 写入 v2，避免旧主程序因未知宿主运行时而拒绝整个目录。三个旧目录及原有包不能修改。
+
+生成命令增加 `-catalog-name catalog.extensions-v3.json`，同时传入既有 content-age、object-storage 包及新增 CDN 包；评论来源由工具生成并与历史包逐字节核对。使用 `releases/catalog.extensions-v3.sequence-4.metadata.json` 保留原有插件的发布时间和说明。目录序号后续必须递增，同版本 ZIP 继续不可替换。
+
+CDN 包位于 `packages/cdn/1.0.0/cdn-1.0.0.zip`。发布和启用要求配套主程序注册 `builtin/cdn-v1`，并内置 `admin-cdn` 管理页。该 ZIP 不包含可独立加载的 Go 实现；不要向旧主程序宣称仅安装包即可使用。后台页面独立于前台主题。

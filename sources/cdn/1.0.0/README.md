@@ -1,0 +1,13 @@
+# CDN 加速 1.0.0
+
+NewPress 官方 CDN 管理插件，运行时 `builtin/cdn-v1`。
+
+支持 Cloudflare、腾讯云 CDN、腾讯云 EdgeOne、阿里云 CDN、七牛 Fusion 和 Amazon CloudFront 的缓存操作；另提供主题资源加速、内容 / 对象存储刷新联动、持久化任务、HTTPS 诊断及 Cloudflare IP 优选。
+
+Cloudflare 优选提供官方网段校验、IPv4/IPv6、成功率、TCP/TLS/TTFB、有限下载测试、CF-Ray 机房识别及 CSV/JSON/hosts 导出。测量来自服务器网络，不能固定 Anycast 全球机房；不自动修改 DNS 或 hosts。
+
+此 ZIP 是受审核的宿主插件描述包，需要包含 `builtin/cdn-v1` 运行时和内置 `admin-cdn` 管理页的 NewPress 主程序。后台页面由主程序提供，独立于前台主题；旧主程序仅安装此包无法提供这些功能。
+
+安装默认停用。管理入口 `/admin/plugins/cdn/`。完整说明见主项目 `docs/CDN.md`。
+
+许可证：Apache-2.0。
