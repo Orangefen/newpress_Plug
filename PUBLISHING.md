@@ -72,3 +72,11 @@ CDN 1.0.0 使用 `catalog.extensions-v3.json`（schema 2，序号 4），有效�
 生成命令增加 `-catalog-name catalog.extensions-v3.json`，同时传入既有 content-age、object-storage 包及新增 CDN 包；评论来源由工具生成并与历史包逐字节核对。使用 `releases/catalog.extensions-v3.sequence-4.metadata.json` 保留原有插件的发布时间和说明。目录序号后续必须递增，同版本 ZIP 继续不可替换。
 
 CDN 包位于 `packages/cdn/1.0.0/cdn-1.0.0.zip`。发布和启用要求配套主程序注册 `builtin/cdn-v1`，并内置 `admin-cdn` 管理页。该 ZIP 不包含可独立加载的 Go 实现；不要向旧主程序宣称仅安装包即可使用。后台页面独立于前台主题。
+
+## CDN 1.1 与 v4 通道
+
+CDN 1.1.0 使用 `catalog.extensions-v4.json`（schema 2、序号 5），包为 `packages/cdn/1.1.0/cdn-1.1.0.zip`，运行时 `builtin/cdn-v2`。当前发布工具要求新 CDN 使用 v4，不能重写历史 v3。以上旧命令是历史发布记录；后续序号必须高于 5。
+
+元数据：`releases/catalog.extensions-v4.sequence-5.metadata.json`。新发布保留其余三个插件的包、时间及说明；评论来源工具生成包须与历史包逐字节一致。默认源配置切到 v4。发布后用同一提交推送两个远程，并验证签名、包哈希、匿名刷新及安装；四个旧目录和历史 ZIP 不变。
+
+宿主包未声明独立 OTA 数据兼容；必须更新配套主程序。新核心识别原版 1.0 描述并继续使用私有数据，旧安装无需卸载；回退旧主程序前需恢复对应数据备份。

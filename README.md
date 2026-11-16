@@ -22,7 +22,7 @@ NewPress 的官方扩展分发仓库。主程序与主题源码保留在各自�
 | 评论来源（`comment-origin`） | 1.0.0 | IP 城市归属地、PC/移动设备与浏览器标签、作者用户组显示权限、自定义查询服务 |
 | 文章时效提醒（`content-age`） | 1.0.0 | 独立 WASM，按文章发布时间展示时效提醒 |
 | 对象存储（`object-storage`） | 1.0.0 | S3/R2、COS、OSS、七牛、Cloudreve/WebDAV；媒体同步、校验、重试和云端访问 |
-| CDN 加速（`cdn`） | 1.0.0 | 六类 CDN 接口、刷新与预热、内容/存储联动、任务与诊断、Cloudflare IPv4/IPv6 优选 |
+| CDN 加速（`cdn`） | 1.1.0 | 六类 CDN 缓存、Cloudflare 测速、SaaS 主机名、地区 DNS 分流、验证、健康回退与 DNS 回滚 |
 
 评论来源、对象存储和 CDN 均为宿主插件，实际业务代码随 NewPress 主程序提供，安装包用于激活已注册扩展。功能升级需要配套更新主程序；新版管理页已内置于主程序，独立于前台主题。文章时效提醒是独立 WASM 插件。
 
@@ -59,12 +59,22 @@ NewPress 的官方扩展分发仓库。主程序与主题源码保留在各自�
 
 旧 `catalog.json`（序号 1）与 `catalog.runtime-v1.json`（序号 2）继续供对应旧主程序使用；对象存储只在新版目录发布。
 
-## CDN 与 v3 目录
+## CDN 1.0 与 v3 兼容目录
 
-配套 CDN 运行时的主程序使用 **`catalog.extensions-v3.json`（schema 2、序号 4）**，包含上述四个插件。旧的三个目录和既有 ZIP 保留原字节；旧主程序继续使用其兼容目录，不会被新增宿主运行时破坏。
+配套 CDN 1.0 运行时的主程序使用 **`catalog.extensions-v3.json`（schema 2、序号 4）**，其中 CDN 版本为 1.0.0。旧的三个目录和既有 ZIP 保留原字节；旧主程序继续使用其兼容目录，不会被新增宿主运行时破坏。
 
 CDN 管理页位于 `/admin/plugins/cdn/`。支持 Cloudflare、腾讯云 CDN / EdgeOne、阿里云 CDN、七牛 Fusion、Amazon CloudFront。按服务商实际能力提供 URL、目录/前缀、域名、标签或全站刷新以及预热，并提供静态资源交付、内容/对象存储联动、持久队列、重试、取消和 HTTPS 诊断。
 
 Cloudflare 优选从实时官方网段验证候选 IPv4/IPv6，记录成功率、TCP/TLS、首字节 P50/P95、CF-Ray 机房和有限下载速度，可导出 CSV、JSON、hosts 片段。测量来自服务器网络，不能固定 Anycast 全球机房；不自动修改 DNS 或系统 hosts。
 
 更新包含 CDN 运行时与内置管理页的配套主程序后，刷新目录、安装并启用。显式配置源的站点可参考 `deployment.env.example` 切换 v3。详情与边界见 [CDN 1.0.0 发行说明](releases/cdn-1.0.0.md) 和 [使用说明](sources/cdn/1.0.0/CDN.md)。
+
+## CDN 1.1 与 v4 目录
+
+当前配套主程序默认使用 **`catalog.extensions-v4.json`（schema 2、序号 5）**，包含 CDN 1.1.0、对象存储、评论来源及文章时效提醒。四个旧目录和历史 ZIP 均保留原字节。
+
+CDN 的“接入与分流”新增 Cloudflare SaaS fallback origin / 自定义主机名、实时 TXT / DCV 记录、阿里云云解析和 DNSPod 地区/运营商 CNAME 分流、NS/证书/HTTPS 检查、受保护的 DNS 预览与回滚，以及可选的健康回退和冷却恢复。默认不开启自动切换，管理员先预览计划再执行；实际效果来自本机抽测，不承诺固定 Anycast 机房或所有访客提速。
+
+1.1 描述包需要配套 `builtin/cdn-v2` 主程序。新主程序仍支持原版 1.0 描述及既有配置，不需卸载；已有安装的描述版本可能仍显示 1.0，实际业务代码随主程序更新。SaaS 开通、DNS 区域/NS 委派及 DNSSEC 在云控制台完成；协议模拟通过不等于真实账号生产验收。
+
+参见 [1.1.0 发行说明](releases/cdn-1.1.0.md)、[完整使用说明](sources/cdn/1.1.0/CDN.md) 和 [SaaS 接入指南](sources/cdn/1.1.0/CDN_SAAS.md)。
