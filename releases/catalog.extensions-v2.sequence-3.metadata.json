@@ -1,0 +1,26 @@
+{
+  "plugin/comment-origin@1.0.0": {
+    "release": {
+      "channel": "stable",
+      "published_at": "2026-11-10T11:27:27Z",
+      "data_compatible": false
+    },
+    "notes": "官方评论来源插件；业务代码随 NewPress 主程序提供。安装后在设置页配置服务与显示范围。"
+  },
+  "plugin/content-age@1.0.0": {
+    "release": {
+      "channel": "stable",
+      "published_at": "2026-11-10T13:23:01Z",
+      "data_compatible": false
+    },
+    "notes": "独立 WASM 文章时效提醒插件；沿用已发布的 1.0.0 安装包，安装后保存设置与权限再启用。"
+  },
+  "plugin/object-storage@1.0.0": {
+    "release": {
+      "channel": "stable",
+      "published_at": "2026-11-16T05:15:43Z",
+      "data_compatible": false
+    },
+    "notes": "首次发布对象存储宿主插件。支持 AWS S3、Cloudflare R2、腾讯 COS、阿里 OSS、七牛及 Cloudreve/WebDAV，提供多配置、媒体镜像、摘要校验、持久任务与重试、CDN/签名访问和显式清理。本地媒体保留，安装后默认停用。必须配套已注册 builtin/object-storage-v1 的 NewPress 主程序及含对象存储管理页的 Chunnel 主题；此 ZIP 不能为旧主程序添加运行时。Cloudreve 使用独立 WebDAV 账号，功能升级随主程序发布。已完成本地与协议模拟测试，尚未以真实云账号逐家验收。"
+  }
+}

@@ -20,8 +20,10 @@ NewPress 的独立插件分发仓库。主程序与主题源码保留在各自�
 | 插件 | 版本 | 功能 |
 | --- | --- | --- |
 | 评论来源（`comment-origin`） | 1.0.0 | IP 城市归属地、PC/移动设备与浏览器标签、作者用户组显示权限、自定义查询服务 |
+| 文章时效提醒（`content-age`） | 1.0.0 | 独立 WASM，按文章发布时间展示时效提醒 |
+| 对象存储（`object-storage`） | 1.0.0 | S3/R2、COS、OSS、七牛、Cloudreve/WebDAV；媒体同步、校验、重试和云端访问 |
 
-评论来源使用 `builtin/comment-origin-v1`：实际业务代码随 NewPress 主程序提供，仓库中的包用于激活已审核扩展。功能升级需要同时更新 NewPress。此包不会下载并执行任意 Go 代码；通用 WASM 业务 Hook 和保留数据的原地升级尚未提供。
+评论来源和对象存储均为宿主插件，实际业务代码随 NewPress 主程序提供，安装包用于激活已注册扩展。功能升级需要配套更新主程序；对象存储还需要包含其管理页的 Chunnel 主题。文章时效提醒是独立 WASM 插件。
 
 ## 文件
 
@@ -39,3 +41,13 @@ NewPress 的独立插件分发仓库。主程序与主题源码保留在各自�
 `catalog.runtime-v1.json` 为支持业务 ABI v1 的新版 NewPress 使用，包含评论来源和独立的「文章时效提醒」。旧 `catalog.json` 保留兼容，不包含新配置字段。两个目录的签名公钥相同。
 
 「文章时效提醒」默认不安装，安装后默认停用。打开设置与权限页，保存阈值、标题、文案和授权，再启用。源码与构建方法在 `sources/content-age/1.0.0/`，接口说明见 `PLUGIN_ABI.md`。插件的业务判断在 WASM 中执行。
+
+## 对象存储与新版市场目录
+
+`catalog.extensions-v2.json` 序号 3 收录评论来源、文章时效提醒和对象存储 1.0.0，使用同一官方公钥验证。对象存储属于宿主插件，需要配套已注册 `builtin/object-storage-v1` 的 NewPress 主程序，以及包含对象存储管理页的 Chunnel 主题。安装包不能为旧主程序添加运行时。
+
+更新主程序和主题后，在后台刷新官方插件目录、安装对象存储，并在 `/admin/plugins/object-storage/` 保存配置、测试连接后启用。使用显式目录配置的站点，应将两个镜像的文件名设置为 `catalog.extensions-v2.json`。
+
+对象存储支持 S3、Cloudflare R2、腾讯 COS、阿里 OSS、七牛和 Cloudreve/WebDAV，保留本地媒体，提供同步、校验、重试与云端访问。功能边界、安装要求及验证记录见 [对象存储 1.0.0 发行说明](releases/object-storage-1.0.0.md)。
+
+旧 `catalog.json`（序号 1）与 `catalog.runtime-v1.json`（序号 2）继续供对应旧主程序使用；对象存储只在新版目录发布。

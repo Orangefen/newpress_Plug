@@ -35,3 +35,13 @@ go run ./cmd/pluginmarket -key /secure/newpress-plugin-signing.key -out /tmp/new
 发布工具已支持 `-packages` 传入逗号分隔的独立 WASM ZIP，并使用 `-catalog-name catalog.runtime-v1.json` 生成新通道目录。旧 `catalog.json` 保留，以兼容不认识配置 schema 的旧主程序。使用同一份签名目录同步两端，保留旧包。通用业务接口见 PLUGIN_ABI.md；保留数据的原地升级尚未实现。
 
 当前业务通道序号为 2，文章时效提醒版本 1.0.0。以后发布需递增序号，不能原地改同版本 ZIP。
+
+## 对象存储宿主插件发布
+
+2026-11-16 的对象存储 1.0.0 使用 `catalog.extensions-v2.json`（schema 2、序号 3），有效期至 2027-11-16T00:00:00Z。旧目录和历史安装包保留原字节。两个远程必须推送同一提交。
+
+使用已支持宿主插件校验的 NewPress `cmd/pluginmarket`：`-packages` 除独立 WASM 包外，可接收与 `plugin.BundledManifests()` 完全一致的宿主插件包。额外宿主插件仅允许 schema 2；工具验证注册清单和 `builtin.json`，不接受任意宿主代码。对象存储发行元数据位于 `releases/catalog.extensions-v2.sequence-3.metadata.json`，未声明独立 OTA 数据兼容。
+
+重建已审核目录时，使用仓库外的原签名密钥，传入既有 `packages/content-age-1.0.0.zip`、`packages/object-storage/1.0.0/object-storage-1.0.0.zip` 和上述元数据。发布工具默认包含评论来源；必须核对其生成包与历史包一致。任何后续内容变更都必须使用高于 3 的新序号，同版本安装包不得原地替换。
+
+发布前运行 `go test ./cmd/pluginmarket ./internal/plugin`，验证签名、长度、SHA-256 与包内清单；推送后分别使用匿名市场客户端刷新 GitHub、Gitee 并安装对象存储，核实安装后默认停用。主程序须包含 `builtin/object-storage-v1`，主题须包含对象存储管理页。
