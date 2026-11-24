@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "slug": "ai-pro-max",
+  "name": "AI Pro Max",
+  "version": "1.1.0",
+  "description": "文章补全、周期写作、相关话题、配图与评论自动化。",
+  "category": "content",
+  "tags": [
+    "AI",
+    "写作",
+    "SEO",
+    "内容创作"
+  ],
+  "author": "NewPress 官方",
+  "license": "Apache-2.0",
+  "newpress": "builtin/ai-pro-max-v1",
+  "runtime": "builtin/ai-pro-max-v1",
+  "entry": "builtin.json",
+  "capabilities": []
+}
