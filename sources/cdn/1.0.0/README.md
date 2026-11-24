@@ -10,4 +10,6 @@ Cloudflare 优选提供官方网段校验、IPv4/IPv6、成功率、TCP/TLS/TTFB
 
 安装默认停用。管理入口 `/admin/plugins/cdn/`。完整说明见主项目 `docs/CDN.md`。
 
-许可证：Apache-2.0。
+许可证：[Apache-2.0](LICENSE)。第三方依赖与服务的许可边界见 [第三方声明](THIRD_PARTY_NOTICES.md)。
+
+打包时保留 `LICENSE` 与 `THIRD_PARTY_NOTICES.md`；许可补全发行须协调宿主版本后使用新版本号、新 ZIP 路径与新签名目录，不能覆盖已发布的同版本包。

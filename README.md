@@ -25,4 +25,6 @@ NewPress 官方插件源码、安装包及 Ed25519 签名目录。GitHub 为 Ora
 
 历史制品保留原字节，用于审计。不要复用已发布的版本或覆盖旧 ZIP。构建、签名和镜像验证见 [PUBLISHING.md](PUBLISHING.md)。显式部署配置见 deployment.env.example。
 
-原创代码、描述与文档采用 [Apache-2.0](LICENSE)。每个安装包的许可材料说明其与配套主程序及第三方服务的边界。私钥、站点数据、服务凭据和访问令牌不进入本仓库。
+可选的 [WordPress AI 连接器](wordpress/newpress-ai-pro-max/readme.txt) 当前为 1.1.1，使用当前三参数任务和完整请求标识。[离线安装包](packages/ai-pro-max/1.1.0/newpress-ai-pro-max-wordpress-1.1.1.zip) 与 NewPress 的 AI Pro Max 1.1.0 配对，连接器不进入 NewPress 签名插件目录。
+
+NewPress 原创代码、描述与文档采用 [Apache-2.0](LICENSE)，独立 WordPress 连接器采用 [GPL-2.0-or-later](wordpress/newpress-ai-pro-max/LICENSE.txt)。每个安装包的许可材料说明其与配套主程序及第三方服务的边界。私钥、站点数据、服务凭据和访问令牌不进入本仓库。

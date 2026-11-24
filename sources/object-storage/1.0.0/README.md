@@ -13,3 +13,7 @@ python scripts/build_extension.py --kind plugin --source examples/plugins/object
 ```
 
 构建工具只生成本地 ZIP，不签名或发布。官方目录发布需要配套新版主程序、真实发行兼容范围及发布者签名。不要修改现有签名目录伪造发布。详见 NewPress 的 `docs/OBJECT_STORAGE.md`。
+
+代码、描述文件与文档采用 [Apache-2.0](LICENSE)。第三方依赖与服务的许可边界见 [第三方声明](THIRD_PARTY_NOTICES.md)。
+
+打包时保留 `LICENSE` 与 `THIRD_PARTY_NOTICES.md`；许可补全发行须协调宿主版本后使用新版本号、新 ZIP 路径与新签名目录，不能覆盖已发布的同版本包。

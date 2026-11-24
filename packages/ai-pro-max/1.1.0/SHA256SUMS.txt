@@ -1,0 +1,4 @@
+ef0b799a7fb7a846eb2cf5e3049348c56666ce1e31eaf7830a60006f17ffe1ec  ai-pro-max-1.1.0.zip
+4b4f4ab23cd1ef14dd149bc88140da08219569901514100d520664447307d24d  newpress-ai-pro-max-wordpress-1.1.0.zip
+44e8a2efd020ab742b4baf6ac616952adc124f1c13adf7360783acfd473efcdd  ai-pro-max-1.1.0-source.zip
+06257ee30e7c58e8707a0f0a5155cfcfe8f20fbe0037468ec521052b99c3cf55  newpress-ai-pro-max-wordpress-1.1.1.zip

@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "slug": "ai-pro-max",
+  "name": "AI Pro Max",
+  "version": "1.0.0",
+  "description": "统一进入 AI 写作、生图、运营工作台与用量统计。",
+  "category": "content",
+  "tags": ["AI", "写作", "SEO", "内容创作"],
+  "author": "NewPress 官方",
+  "license": "Apache-2.0",
+  "newpress": "builtin/ai-pro-max-v1",
+  "runtime": "builtin/ai-pro-max-v1",
+  "entry": "builtin.json",
+  "capabilities": []
+}
