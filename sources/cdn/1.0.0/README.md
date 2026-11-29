@@ -8,7 +8,7 @@ Cloudflare 优选提供官方网段校验、IPv4/IPv6、成功率、TCP/TLS/TTFB
 
 此 ZIP 是受审核的宿主插件描述包，需要包含 `builtin/cdn-v1` 运行时和内置 `admin-cdn` 管理页的 NewPress 主程序。后台页面由主程序提供，独立于前台主题；旧主程序仅安装此包无法提供这些功能。
 
-安装默认停用。管理入口 `/admin/plugins/cdn/`。完整说明见主项目 `docs/CDN.md`。
+安装默认停用。管理入口 `/admin/plugins/cdn/`。先保存服务商配置并测试连接，确认域名、回源 HTTPS 和证书后再启用加速。缓存刷新只提交明确选择的对象或地址；失败时先检查任务记录和服务商回执，再决定是否重试。
 
 许可证：[Apache-2.0](LICENSE)。第三方依赖与服务的许可边界见 [第三方声明](THIRD_PARTY_NOTICES.md)。
 

@@ -12,7 +12,9 @@
 python scripts/build_extension.py --kind plugin --source examples/plugins/object-storage --output output/packages/object-storage-1.0.0.zip
 ```
 
-构建工具只生成本地 ZIP，不签名或发布。官方目录发布需要配套新版主程序、真实发行兼容范围及发布者签名。不要修改现有签名目录伪造发布。详见 NewPress 的 `docs/OBJECT_STORAGE.md`。
+构建工具只生成本地 ZIP，不签名或发布。官方目录发布需要配套新版主程序、真实发行兼容范围及发布者签名。不要修改现有签名目录伪造发布。
+
+配置时先创建独立服务账号并填写对应服务的 endpoint、存储桶或目录及凭据；先测试连接，再启用镜像。公网/CDN 地址需能真实读取目标对象；私有对象按对应服务配置签名访问，不把密钥放进公开 URL。上传、校验、失败重试和显式清理均从管理页执行，本地媒体继续保留；更换后端或删除远端对象前先备份并检查站点引用。
 
 代码、描述文件与文档采用 [Apache-2.0](LICENSE)。第三方依赖与服务的许可边界见 [第三方声明](THIRD_PARTY_NOTICES.md)。
 
