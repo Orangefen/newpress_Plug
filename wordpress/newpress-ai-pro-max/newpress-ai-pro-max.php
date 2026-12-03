@@ -13,6 +13,7 @@ if (!defined('ABSPATH')) { exit; }
 const JOB_LEASE_SECONDS = 90;
 const JOB_MAX_SECONDS = 86400;
 const JOB_MAX_POLLS = 360;
+const BRIDGE_REQUEST_BYTES = 49152;
 
 function types() {
     return array_values(array_intersect((array) get_option('np_ai_types', ['post','product']), get_post_types(['public'=>true], 'names')));
@@ -34,13 +35,87 @@ function client($method, $path, $body=null) {
     $url = connection_url();
     if (is_wp_error($url)) { return $url; }
     $args=['method'=>$method,'timeout'=>12,'redirection'=>0,'limit_response_size'=>65536,'headers'=>['Authorization'=>'Bearer '.NEWPRESS_AI_TOKEN,'Content-Type'=>'application/json']];
-    if ($body!==null) { $args['body']=wp_json_encode($body); }
+    if ($body!==null) {
+        $encoded=bridge_json($body);
+        if (is_wp_error($encoded)) { return $encoded; }
+        if (strlen($encoded)>BRIDGE_REQUEST_BYTES) { return new \WP_Error('request_size','补全请求超过 48 KiB，请检查内容后重新提交'); }
+        $args['body']=$encoded;
+    }
     $response=wp_safe_remote_request($url.$path,$args);
     if (is_wp_error($response)) { return $response; }
     $code=wp_remote_retrieve_response_code($response);
     if ($code<200 || $code>=300) { return new \WP_Error('request','NewPress HTTP '.$code); }
     $result=json_decode(wp_remote_retrieve_body($response),true);
     return is_array($result) ? $result : new \WP_Error('format','无法读取 NewPress 结果');
+}
+function bridge_json($value) {
+    $encoded=wp_json_encode($value,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
+    return is_string($encoded) ? $encoded : new \WP_Error('encoding','无法编码补全请求，请检查内容字符后重新提交');
+}
+function bridge_text($value,$characters=null,$bytes=null,$trim=false) {
+    if (!is_string($value) || preg_match('//u',$value)!==1) { return new \WP_Error('encoding','补全内容包含无效的 UTF-8 字符，请检查后重新提交'); }
+    if ($trim) {
+        // Match Go strings.TrimSpace / Unicode White_Space, including NBSP and
+        // ideographic space. PHP trim() only removes its ASCII character list.
+        $space='[\x{0009}-\x{000D}\x{0020}\x{0085}\x{00A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}]';
+        $value=preg_replace('/\A'.$space.'+|'.$space.'+\z/u','',$value);
+        if ($value===null) { return new \WP_Error('encoding','无法截取补全内容，请检查内容字符后重新提交'); }
+    }
+    if ($characters!==null) {
+        if (preg_match('/\A.{0,'.(int)$characters.'}/us',$value,$match)!==1) { return new \WP_Error('encoding','无法截取补全内容，请检查内容字符后重新提交'); }
+        $value=$match[0];
+    }
+    if ($bytes!==null && strlen($value)>$bytes) {
+        $value=substr($value,0,$bytes);
+        while (preg_match('//u',$value)!==1) { $value=substr($value,0,-1); }
+    }
+    return $value;
+}
+function bridge_document($post,$rev,$request) {
+    $title=bridge_text($post->post_title,240,null,true);
+    $body=bridge_text(wp_html_excerpt(wp_strip_all_tags($post->post_content),5500,''));
+    if (is_wp_error($title)) { return $title; }
+    if (is_wp_error($body)) { return $body; }
+    if ($title==='') { return new \WP_Error('content','请先填写标题，再提交 AI 补全'); }
+    $cats=taxonomy_for($post->post_type,true); $categories=[];
+    if ($cats) {
+        $terms=get_terms(['taxonomy'=>$cats,'hide_empty'=>false,'number'=>100]);
+        if (is_wp_error($terms)) { return new \WP_Error('categories','无法读取候选分类，请检查后重试'); }
+        foreach ($terms as $term) {
+            $name=bridge_text($term->name,null,240,true);
+            if (is_wp_error($name)) { return $name; }
+            if ($name==='') { return new \WP_Error('categories','候选分类名称为空，请检查后重新提交'); }
+            $categories[]=['id'=>$term->term_id,'name'=>$name];
+        }
+    }
+    $document=['site'=>home_url(),'type'=>$post->post_type,'status'=>$post->post_status,'attempt'=>$request,'title'=>$title,'body'=>$body,'id'=>$post->ID,'revision'=>$rev,'categories'=>$categories,'fields'=>fields($post)];
+    $encoded=bridge_json($document);
+    if (is_wp_error($encoded) || strlen($encoded)<=BRIDGE_REQUEST_BYTES) { return is_wp_error($encoded)?$encoded:$document; }
+
+    // Escaped control characters can expand even a short UTF-8 string. Leave
+    // room for category identities and measure the encoded request, not runes.
+    $low=0; $high=preg_match_all('/./us',$body);
+    if ($high===false) { return new \WP_Error('encoding','无法截取补全正文，请检查内容字符后重新提交'); }
+    while ($low<$high) {
+        $middle=intdiv($low+$high+1,2);
+        $candidate=bridge_text($body,$middle);
+        $encoded=bridge_json($candidate);
+        if (is_wp_error($encoded)) { return $encoded; }
+        if (strlen($encoded)<=24*1024) { $low=$middle; } else { $high=$middle-1; }
+    }
+    $document['body']=bridge_text($body,$low);
+    // Preserve every category ID; only shorten the labels in the AI projection.
+    // Four bytes leave room for at least one whole Unicode character per label.
+    $low=4; $high=240; $fitted=null;
+    while ($low<=$high) {
+        $middle=intdiv($low+$high,2);
+        $candidate=$document;
+        foreach ($categories as $index=>$category) { $candidate['categories'][$index]['name']=bridge_text($category['name'],null,$middle); }
+        $encoded=bridge_json($candidate);
+        if (is_wp_error($encoded)) { return $encoded; }
+        if (strlen($encoded)<=BRIDGE_REQUEST_BYTES) { $fitted=$candidate; $low=$middle+1; } else { $high=$middle-1; }
+    }
+    return $fitted!==null ? $fitted : new \WP_Error('request_size','补全请求超过 48 KiB，请检查内容后重新提交');
 }
 function revision($post) {
     $terms=[];
@@ -130,10 +205,13 @@ function tick($id,$rev,$request) {
     }
     $claimed['state']='running'; $claimed['owner']=wp_generate_uuid4(); $claimed['lease']=$now+JOB_LEASE_SECONDS; $claimed['polls']++;
     if (empty($claimed['ticket']) && !isset($claimed['document'])) {
-        $cats=taxonomy_for($post->post_type,true);$categories=[];
-        if ($cats) { $terms=get_terms(['taxonomy'=>$cats,'hide_empty'=>false,'number'=>100]);if (!is_wp_error($terms)) {foreach ($terms as $term){$categories[]=['id'=>$term->term_id,'name'=>$term->name];}} }
         // Freeze the body as well as the request ID so a lost POST response is safe to retry.
-        $claimed['document']=['site'=>home_url(),'type'=>$post->post_type,'status'=>$post->post_status,'attempt'=>$claimed['request'],'title'=>$post->post_title,'body'=>wp_html_excerpt(wp_strip_all_tags($post->post_content),5500,''),'id'=>$id,'revision'=>$rev,'categories'=>$categories,'fields'=>fields($post)];
+        $document=bridge_document($post,$rev,$claimed['request']);
+        if (is_wp_error($document)) {
+            $failed=$job; $failed['state']='failed'; $failed['error']=$document->get_error_message();
+            finish_job($id,$job,$failed); return;
+        }
+        $claimed['document']=$document;
     }
     if (!save_job($id,$claimed,$job)) { return; }
     if (!schedule_tick($id,$claimed,$claimed['lease']+1)) {
@@ -146,7 +224,10 @@ function tick($id,$rev,$request) {
     } else { $result=client('GET','/'.rawurlencode($job['ticket'])); }
     clean_post_cache($id);
     if (get_post_meta($id,'_np_ai_job',true)!==$claimed) { return; }
-    if (is_wp_error($result)) { $job['error']=$result->get_error_message();if (++$job['attempt']>=3) { $job['state']='failed'; } }
+    if (is_wp_error($result)) {
+        $job['error']=$result->get_error_message();
+        if (in_array($result->get_error_code(),['encoding','request_size'],true) || ++$job['attempt']>=3) { $job['state']='failed'; }
+    }
     elseif (($result['status']??'')==='succeeded') {
         $current=get_post($id);
         if (!$current || !in_array($current->post_type,types(),true) || revision($current)!==$rev) { $job['state']='stale'; $job['error']='内容已变更，结果未回填'; }
