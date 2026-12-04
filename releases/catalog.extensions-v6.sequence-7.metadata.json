@@ -1,0 +1,50 @@
+{
+  "plugin/comment-origin@1.0.1": {
+    "notes": "评论来源 1.0.1：发布完整当前宿主描述、Apache-2.0 全文、第三方声明及旗帜素材 MIT 许可。配套核心仅注册当前描述，安装后默认停用。",
+    "release": {
+      "channel": "stable",
+      "published_at": "2026-11-24T05:20:13Z",
+      "data_compatible": false
+    }
+  },
+  "plugin/content-age@1.0.1": {
+    "notes": "文章时效提醒 1.0.1：补齐 Apache-2.0 全文、第三方声明、C 源码和使用说明。独立 WASM 与当前设置定义保持不变，安装后先保存配置和权限再启用。",
+    "release": {
+      "channel": "stable",
+      "published_at": "2026-11-24T05:20:13Z",
+      "data_compatible": false
+    }
+  },
+  "plugin/object-storage@1.0.1": {
+    "notes": "对象存储 1.0.1：补齐完整许可材料，发布与配套核心一致的当前宿主描述。需要 builtin/object-storage-v1；媒体必须使用当前受支持的来源，安装后默认停用。",
+    "release": {
+      "channel": "stable",
+      "published_at": "2026-11-24T05:20:13Z",
+      "data_compatible": false
+    }
+  },
+  "plugin/cdn@1.1.1": {
+    "notes": "CDN 1.1.1：补齐完整许可材料和当前操作文档。配套核心仅接受当前 builtin/cdn-v2 描述，不接纳旧 CDN 描述或未标记媒体路由。安装后默认停用；云服务生产效果仍需真实账号验收。",
+    "release": {
+      "channel": "stable",
+      "published_at": "2026-11-24T05:20:13Z",
+      "data_compatible": false
+    }
+  },
+  "plugin/ai-pro-max@1.1.0": {
+    "notes": "AI Pro Max 1.1.0：发布当前写作、文章补全、配图、评论与周期工作流控制台的宿主描述。需要配套核心 builtin/ai-pro-max-v1；提供 Apache-2.0 全文和第三方声明，安装后默认停用。",
+    "release": {
+      "channel": "stable",
+      "published_at": "2026-11-24T05:20:13Z",
+      "data_compatible": false
+    }
+  },
+  "plugin/waf@1.2.0": {
+    "notes": "WAF 1.2.0：新增公网 IP 自动定位、三接口一致性评分与来源明细，后台缓存、限流与失败回退；保留 Canvas 地图及原有后台导航。需要包含 WAF 1.2.0 的配套主程序源码构建，已发布 v1.0.0-beta.5 不支持此描述。本次不发布主程序预编译包；已安装旧版 WAF 的站点随配套主程序更新，勿卸载重装。",
+    "release": {
+      "channel": "stable",
+      "published_at": "2026-12-04T12:14:28Z",
+      "data_compatible": false
+    }
+  }
+}
